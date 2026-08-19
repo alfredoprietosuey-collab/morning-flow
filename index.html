@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f0e7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Morning Flow</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section id="startScreen" class="start-screen">
+      <div class="brand">MORNING FLOW</div>
+      <div class="start-copy">
+        <p class="eyebrow">12 EXERCISES · 12:55</p>
+        <h1>One minute.<br />One movement.</h1>
+        <p class="description">60 seconds per exercise with a 5-second preview break before the next movement.</p>
+      </div>
+      <button id="startBtn" class="primary-btn">Start workout</button>
+      <p class="microcopy">Sound on · screen stays awake when supported</p>
+    </section>
+
+    <section id="workoutScreen" class="workout-screen hidden" aria-live="polite">
+      <header class="topbar">
+        <div>
+          <span id="phaseLabel" class="phase-label">EXERCISE</span>
+          <span id="counter" class="counter">01 / 12</span>
+        </div>
+        <button id="fullscreenBtn" class="icon-btn" aria-label="Toggle fullscreen">↗</button>
+      </header>
+
+      <div class="video-wrap">
+        <video id="exerciseVideo" muted playsinline loop preload="auto"></video>
+        <div id="breakOverlay" class="break-overlay hidden">
+          <span class="next-label">NEXT</span>
+          <strong id="nextExerciseName">Body Wave</strong>
+          <span id="breakCountdown" class="break-countdown">5</span>
+        </div>
+      </div>
+
+      <div class="details">
+        <h2 id="exerciseName">Lymphatic Hops</h2>
+        <div id="timer" class="timer">01:00</div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div class="meta-row">
+          <span id="remainingLabel">12:55 left</span>
+          <span id="statusLabel">Move</span>
+        </div>
+      </div>
+
+      <nav class="controls" aria-label="Workout controls">
+        <button id="prevBtn" class="control-btn" aria-label="Previous exercise">←</button>
+        <button id="pauseBtn" class="pause-btn">Pause</button>
+        <button id="nextBtn" class="control-btn" aria-label="Next exercise">→</button>
+      </nav>
+    </section>
+
+    <section id="finishScreen" class="finish-screen hidden">
+      <p class="eyebrow">WORKOUT COMPLETE</p>
+      <h1>12:55.<br />Done.</h1>
+      <p class="description">12 exercises. 12 minutes of movement.</p>
+      <button id="restartBtn" class="primary-btn">Do it again</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

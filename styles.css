@@ -1,0 +1,234 @@
+:root {
+  --bg: #f4f0e7;
+  --ink: #111111;
+  --muted: #6f6a61;
+  --line: rgba(17, 17, 17, 0.14);
+  --accent: #ff5a36;
+  --card: #ded9cf;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+}
+
+button { font: inherit; }
+
+.app-shell {
+  width: min(100%, 520px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+}
+
+.hidden { display: none !important; }
+
+.start-screen,
+.finish-screen {
+  min-height: calc(100dvh - 42px);
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.start-copy { margin: auto 0 32px; }
+
+.eyebrow,
+.phase-label,
+.counter,
+.microcopy,
+.meta-row,
+.next-label {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.eyebrow { color: var(--accent); margin: 0 0 14px; }
+
+h1 {
+  margin: 0;
+  font-size: clamp(46px, 14vw, 74px);
+  line-height: .92;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+
+.description {
+  max-width: 390px;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.primary-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  padding: 18px 22px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.primary-btn:active { transform: scale(.99); }
+.microcopy { text-align: center; color: var(--muted); margin: 13px 0 0; }
+
+.workout-screen {
+  min-height: calc(100dvh - 42px);
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.phase-label { margin-right: 9px; color: var(--accent); }
+.counter { color: var(--muted); }
+
+.icon-btn,
+.control-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 19px;
+}
+
+.video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 13;
+  max-height: 55dvh;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.break-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: white;
+  background: rgba(0, 0, 0, .42);
+  backdrop-filter: blur(2px);
+}
+
+.next-label { margin-bottom: 10px; }
+.break-overlay strong { max-width: 92%; font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+.break-countdown { font-size: 88px; line-height: .9; margin-top: 20px; font-weight: 800; letter-spacing: -.06em; }
+
+.details { padding: 18px 2px 0; }
+
+a, button { -webkit-tap-highlight-color: transparent; }
+
+h2 {
+  margin: 0;
+  font-size: 27px;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+}
+
+.timer {
+  margin: 6px 0 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(56px, 18vw, 86px);
+  line-height: .95;
+  letter-spacing: -.065em;
+  font-weight: 800;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: width .12s linear;
+}
+
+.meta-row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.controls {
+  margin-top: auto;
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  gap: 10px;
+}
+
+.control-btn,
+.pause-btn {
+  height: 58px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.control-btn { font-size: 24px; }
+.pause-btn {
+  border: 0;
+  background: var(--ink);
+  color: white;
+  cursor: pointer;
+}
+
+.finish-screen { justify-content: flex-end; }
+.finish-screen .description { margin-bottom: 34px; }
+
+@media (min-width: 700px) {
+  .app-shell { padding-left: 24px; padding-right: 24px; }
+  .video-wrap { aspect-ratio: 9 / 12.5; }
+}
