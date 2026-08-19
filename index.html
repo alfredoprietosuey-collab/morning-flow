@@ -15,7 +15,10 @@
 <body>
   <main class="app-shell">
     <section id="startScreen" class="start-screen">
-      <div class="brand">MORNING FLOW</div>
+      <div class="start-header">
+        <div class="brand">MORNING FLOW</div>
+        <div id="startStreak" class="streak-pill" aria-label="Current streak">🔥 <span>0</span></div>
+      </div>
       <div class="start-copy">
         <p class="eyebrow">12 EXERCISES · 12:55</p>
         <h1>One minute.<br />One movement.</h1>
@@ -35,7 +38,7 @@
       </header>
 
       <div class="video-wrap">
-        <video id="exerciseVideo" muted playsinline loop preload="auto"></video>
+        <video id="exerciseVideo" muted playsinline preload="auto"></video>
         <div id="breakOverlay" class="break-overlay hidden">
           <span class="next-label">NEXT</span>
           <strong id="nextExerciseName">Body Wave</strong>
@@ -63,10 +66,26 @@
     </section>
 
     <section id="finishScreen" class="finish-screen hidden">
-      <p class="eyebrow">WORKOUT COMPLETE</p>
-      <h1>12:55.<br />Done.</h1>
-      <p class="description">12 exercises. 12 minutes of movement.</p>
-      <button id="restartBtn" class="primary-btn">Do it again</button>
+      <div class="finish-copy">
+        <p class="eyebrow">WORKOUT COMPLETE</p>
+        <h1>12:55.<br />Done.</h1>
+        <p class="description">12 exercises. 12 minutes of movement.</p>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-topline">
+          <div>
+            <span class="streak-label">CURRENT STREAK</span>
+            <div class="streak-number"><span class="fire">🔥</span><strong id="streakCount">0</strong><span id="streakUnit">days</span></div>
+          </div>
+          <div id="todayBadge" class="today-badge">TODAY</div>
+        </div>
+        <div id="weekRow" class="week-row" aria-label="This week's workout history"></div>
+        <button id="completeBtn" class="complete-btn">✓ Mark today complete</button>
+        <p id="streakMessage" class="streak-message">Keep the chain going tomorrow.</p>
+      </div>
+
+      <button id="restartBtn" class="secondary-btn">Do it again</button>
     </section>
   </main>
 
