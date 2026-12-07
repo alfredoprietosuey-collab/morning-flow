@@ -1,6 +1,6 @@
-const CACHE = 'morning-flow-v3';
+const CACHE = 'morning-flow-v4';
 const ASSETS = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=4', './app.js?v=4', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './videos/01-lymphatic-hops.mp4', './videos/02-body-wave.mp4',
   './videos/03-arm-swings.mp4', './videos/04-trunk-twists.mp4',
@@ -17,11 +17,20 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('morning-flow-') && k !== CACHE).map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
-  event.respondWith(caches.match(event.request).then(hit => hit || fetch(event.request)));
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return cache.match('./index.html');
+    }));
+    return;
+  }
+  event.respondWith(caches.open(CACHE).then(async cache =>
+    (await cache.match(event.request)) || fetch(event.request)
+  ));
 });
