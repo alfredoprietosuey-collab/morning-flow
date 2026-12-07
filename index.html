@@ -14,16 +14,28 @@
 </head>
 <body>
   <main class="app-shell">
-    <section id="startScreen" class="start-screen">
+    <section id="routineMenu" class="start-screen" lang="es">
+      <div class="start-copy">
+        <h1 tabindex="-1">Elige tu rutina</h1>
+      </div>
+      <div class="routine-list">
+        <button class="secondary-btn" data-routine="morning">Morning Flow <small>Movilidad · 12:55</small></button>
+        <button class="secondary-btn" data-routine="fuerte">Fuerte Flow <small>Fuerza con bandas · 6:10</small></button>
+        <button class="secondary-btn" data-routine="belly">Belly Flow <small>Core sentado · 2:15</small></button>
+      </div>
+    </section>
+
+    <section id="startScreen" class="start-screen hidden">
       <div class="start-header">
-        <div class="brand">MORNING FLOW</div>
+        <div class="brand" id="routineTitle">MORNING FLOW</div>
         <div id="startStreak" class="streak-pill" aria-label="Current streak">🔥 <span>0</span></div>
       </div>
       <div class="start-copy">
-        <p class="eyebrow">12 EXERCISES · 12:55</p>
-        <h1>One minute.<br />One movement.</h1>
-        <p class="description">60 seconds per exercise with a 5-second preview break before the next movement.</p>
+        <p id="routineMeta" class="eyebrow">12 EXERCISES · 12:55</p>
+        <h1 id="routineHeading" tabindex="-1">One minute.<br />One movement.</h1>
+        <p id="routineDescription" class="description">60 seconds per exercise with a 5-second preview break before the next movement.</p>
       </div>
+      <p id="bellyDemo" class="hidden" lang="es"><a href="https://www.facebook.com/reel/1916873153052352" target="_blank" rel="noopener noreferrer">Ver demostración original</a></p>
       <button id="startBtn" class="primary-btn">Start workout</button>
       <p class="microcopy">Sound on · screen stays awake when supported</p>
     </section>
@@ -38,6 +50,7 @@
       </header>
 
       <div class="video-wrap">
+        <p id="exerciseGuide" class="exercise-guide hidden" lang="es"></p>
         <video id="exerciseVideo" muted playsinline preload="auto"></video>
         <div id="breakOverlay" class="break-overlay hidden">
           <span class="next-label">NEXT</span>
@@ -68,8 +81,8 @@
     <section id="finishScreen" class="finish-screen hidden">
       <div class="finish-copy">
         <p class="eyebrow">WORKOUT COMPLETE</p>
-        <h1>12:55.<br />Done.</h1>
-        <p class="description">12 exercises. 12 minutes of movement.</p>
+        <h1 id="finishHeading">12:55.<br />Done.</h1>
+        <p id="finishDescription" class="description">12 exercises. 12 minutes of movement.</p>
       </div>
 
       <div class="streak-card">
@@ -87,6 +100,7 @@
 
       <button id="restartBtn" class="secondary-btn">Do it again</button>
     </section>
+    <button id="menuBtn" class="secondary-btn hidden" lang="es">Volver a las rutinas</button>
   </main>
 
   <script src="app.js"></script>

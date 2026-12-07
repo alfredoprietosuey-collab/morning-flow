@@ -364,3 +364,41 @@ h2 {
   .app-shell { padding-left: 24px; padding-right: 24px; }
   .video-wrap { aspect-ratio: 9 / 12.5; }
 }
+
+.routine-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: auto;
+}
+
+.routine-list button {
+  text-align: left;
+}
+
+.routine-list small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.app-shell:has(#menuBtn:not(.hidden)) :is(.start-screen, .finish-screen, .workout-screen) {
+  min-height: calc(100dvh - 118px);
+}
+
+#menuBtn {
+  margin-top: 12px;
+}
+
+.exercise-guide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 28px;
+  color: #fff;
+  background: #222;
+  font-size: clamp(18px, 5vw, 25px);
+  text-align: center;
+  line-height: 1.4;
+}

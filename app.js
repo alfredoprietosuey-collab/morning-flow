@@ -1,4 +1,4 @@
-const exercises = [
+const morningExercises = [
   { name: 'Lymphatic Hops', video: 'videos/01-lymphatic-hops.mp4', loopStart: 0.35 },
   { name: 'Body Wave', video: 'videos/02-body-wave.mp4', loopStart: 0.45 },
   { name: 'Arm Swings', video: 'videos/03-arm-swings.mp4', loopStart: 0.35 },
@@ -13,9 +13,46 @@ const exercises = [
   { name: 'Horse Stance', video: 'videos/12-horse-stance.mp4', loopStart: 0.45 }
 ];
 
-const EXERCISE_SECONDS = 60;
-const BREAK_SECONDS = 5;
-const STREAK_KEY = 'morningFlowCompletions';
+const routines = {
+  morning: {
+    name: 'Morning Flow', exercises: morningExercises, exerciseSeconds: 60, breakSeconds: 5,
+    heading: 'One minute.<br />One movement.',
+    description: '60 seconds per exercise with a 5-second preview break before the next movement.',
+    finishDescription: '12 exercises. 12 minutes of movement.',
+    streakKey: 'morningFlowCompletions'
+  },
+  fuerte: {
+    name: 'Fuerte Flow', exerciseSeconds: 40, breakSeconds: 15,
+    heading: 'Fuerza con bandas',
+    description: 'Espalda, pecho y brazos. Haz repeticiones controladas durante 40 segundos y descansa 15 entre ejercicios.',
+    finishDescription: 'Has completado 7 ejercicios de fuerza con bandas.',
+    streakKey: 'fuerteFlowCompletions',
+    exercises: [
+      { name: 'Remo con banda', guide: 'Pisa el centro de la banda con ambos pies. Inclina un poco el torso y lleva los codos hacia atrás.' },
+      { name: 'Press de pecho', guide: 'Pasa la banda por detrás de la parte alta de la espalda. Empuja las manos al frente y vuelve despacio.' },
+      { name: 'Aperturas con banda', guide: 'Sujeta la banda frente al pecho. Separa las manos con los codos ligeramente flexionados.' },
+      { name: 'Curl de bíceps', guide: 'Pisa la banda y mantén los codos cerca del cuerpo. Sube las manos hacia los hombros y baja despacio.' },
+      { name: 'Press de hombros', guide: 'Pisa la banda, empieza con las manos a la altura de los hombros y empuja hacia arriba.' },
+      { name: 'Extensión de tríceps', guide: 'Sujeta un extremo de la banda a la altura del pecho. Con la otra mano estira hacia abajo sin mover el codo. Cambia de brazo a mitad.' },
+      { name: 'Elevaciones laterales', guide: 'Pisa la banda y empieza con las manos a los lados. Eleva los brazos hasta la altura de los hombros y baja despacio.' }
+    ]
+  },
+  belly: {
+    name: 'Belly Flow', exerciseSeconds: 35, breakSeconds: 15,
+    heading: 'Core sentado',
+    description: 'Tres ejercicios del reel, con las manos apoyadas detrás del cuerpo. Usa dos bloques bajos como referencia si los tienes.',
+    finishDescription: 'Has completado los 3 ejercicios de Belly Flow.',
+    streakKey: 'bellyFlowCompletions',
+    exercises: [
+      { name: 'Aperturas de piernas en V', guide: 'Empieza con las piernas juntas entre los bloques. Elévalas, ábrelas hacia los lados y vuelve a juntarlas en el centro.' },
+      { name: 'Elevaciones laterales con piernas juntas', guide: 'Lleva las dos piernas juntas por encima de un bloque, vuelve al centro y repite hacia el otro lado.' },
+      { name: 'Elevaciones alternas de pierna', guide: 'Con una pierna en el centro, pasa la otra por encima del bloque de su lado y tráela de vuelta. Alterna izquierda y derecha.' }
+    ]
+  }
+};
+
+let routine = routines.morning;
+let exercises = routine.exercises;
 
 const els = {
   startScreen: document.querySelector('#startScreen'),
@@ -51,7 +88,7 @@ let state = {
   current: 0,
   phase: 'exercise',
   running: false,
-  remainingMs: EXERCISE_SECONDS * 1000,
+  remainingMs: routine.exerciseSeconds * 1000,
   endAt: 0,
   lastBeepSecond: null
 };
@@ -62,7 +99,7 @@ let wakeLock = null;
 let activeVideoIndex = 0;
 
 function phaseDurationMs() {
-  return (state.phase === 'exercise' ? EXERCISE_SECONDS : BREAK_SECONDS) * 1000;
+  return (state.phase === 'exercise' ? routine.exerciseSeconds : routine.breakSeconds) * 1000;
 }
 
 function formatTime(ms) {
@@ -82,12 +119,12 @@ function totalRemainingSeconds() {
   const currentRemaining = Math.max(0, Math.ceil(state.remainingMs / 1000));
   if (state.phase === 'exercise') {
     const exercisesAfter = exercises.length - state.current - 1;
-    return currentRemaining + (exercisesAfter * EXERCISE_SECONDS) + (exercisesAfter * BREAK_SECONDS);
+    return currentRemaining + (exercisesAfter * routine.exerciseSeconds) + (exercisesAfter * routine.breakSeconds);
   }
   const nextIndex = state.current + 1;
   const exercisesIncludingNext = exercises.length - nextIndex;
   const breaksAfterThis = Math.max(0, exercisesIncludingNext - 1);
-  return currentRemaining + (exercisesIncludingNext * EXERCISE_SECONDS) + (breaksAfterThis * BREAK_SECONDS);
+  return currentRemaining + (exercisesIncludingNext * routine.exerciseSeconds) + (breaksAfterThis * routine.breakSeconds);
 }
 
 function cleanLoopStart(index = activeVideoIndex) {
@@ -104,6 +141,14 @@ function setVideo(index) {
   const item = exercises[index];
   if (!item) return;
   activeVideoIndex = index;
+  els.video.classList.toggle('hidden', !item.video);
+  if (!item.video) {
+    if (els.video.hasAttribute('src')) {
+      els.video.removeAttribute('src');
+      els.video.load();
+    }
+    return;
+  }
 
   if (els.video.getAttribute('src') !== item.video) {
     els.video.src = item.video;
@@ -119,6 +164,9 @@ function render() {
   const shownIndex = isBreak ? Math.min(state.current + 1, exercises.length - 1) : state.current;
   const item = exercises[shownIndex];
 
+  const guide = document.querySelector('#exerciseGuide');
+  guide.classList.toggle('hidden', isBreak || !item.guide);
+  guide.textContent = item.guide || '';
   els.exerciseName.textContent = item.name;
   els.counter.textContent = `${String(shownIndex + 1).padStart(2, '0')} / ${String(exercises.length).padStart(2, '0')}`;
   els.phaseLabel.textContent = isBreak ? 'BREAK' : 'EXERCISE';
@@ -146,7 +194,7 @@ function startClock() {
   state.endAt = Date.now() + state.remainingMs;
   clearInterval(timerId);
   timerId = setInterval(tick, 100);
-  els.video.play().catch(() => {});
+  if (exercises[activeVideoIndex].video) els.video.play().catch(() => {});
   render();
 }
 
@@ -176,7 +224,7 @@ function tick() {
 function startExercise(index) {
   state.current = Math.max(0, Math.min(index, exercises.length - 1));
   state.phase = 'exercise';
-  state.remainingMs = EXERCISE_SECONDS * 1000;
+  state.remainingMs = routine.exerciseSeconds * 1000;
   state.lastBeepSecond = null;
   setVideo(state.current);
   startClock();
@@ -184,7 +232,7 @@ function startExercise(index) {
 
 function startBreak() {
   state.phase = 'break';
-  state.remainingMs = BREAK_SECONDS * 1000;
+  state.remainingMs = routine.breakSeconds * 1000;
   state.lastBeepSecond = null;
   setVideo(state.current + 1);
   startClock();
@@ -218,7 +266,7 @@ function dateKey(date = new Date()) {
 
 function getCompletions() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STREAK_KEY) || '[]');
+    const parsed = JSON.parse(localStorage.getItem(routine.streakKey) || '[]');
     return Array.isArray(parsed) ? [...new Set(parsed)].sort() : [];
   } catch (_) {
     return [];
@@ -226,7 +274,7 @@ function getCompletions() {
 }
 
 function saveCompletions(days) {
-  localStorage.setItem(STREAK_KEY, JSON.stringify([...new Set(days)].sort()));
+  localStorage.setItem(routine.streakKey, JSON.stringify([...new Set(days)].sort()));
 }
 
 function getStreak(days = getCompletions()) {
@@ -291,6 +339,7 @@ function finishWorkout() {
   els.video.pause();
   els.workoutScreen.classList.add('hidden');
   els.finishScreen.classList.remove('hidden');
+  wakeLock?.release().catch(() => {});
   renderStreak();
   beep(1040, 0.18);
   setTimeout(() => beep(1240, 0.2), 220);
@@ -352,6 +401,47 @@ els.video.addEventListener('loadedmetadata', () => {
 els.video.addEventListener('ended', () => {
   seekToCleanStart();
   if (state.running) els.video.play().catch(() => {});
+});
+
+const routineMenu = document.querySelector('#routineMenu');
+const menuBtn = document.querySelector('#menuBtn');
+
+function selectRoutine(key) {
+  routine = routines[key];
+  exercises = routine.exercises;
+  const seconds = exercises.length * routine.exerciseSeconds + (exercises.length - 1) * routine.breakSeconds;
+  const duration = formatTime(seconds * 1000).replace(/^0/, '');
+  const isMorning = key === 'morning';
+  document.querySelector('#routineTitle').textContent = routine.name.toUpperCase();
+  const heading = document.querySelector('#routineHeading');
+  heading.innerHTML = routine.heading;
+  document.querySelector('#routineMeta').textContent = `${exercises.length} ${isMorning ? 'EXERCISES' : 'EJERCICIOS'} · ${duration}`;
+  document.querySelector('#routineDescription').textContent = routine.description;
+  document.querySelector('#finishHeading').innerHTML = isMorning ? '12:55.<br />Done.' : `${duration}.<br />¡Hecho!`;
+  document.querySelector('#finishDescription').textContent = routine.finishDescription;
+  document.querySelector('#bellyDemo').classList.toggle('hidden', key !== 'belly');
+  renderStreak();
+  routineMenu.classList.add('hidden');
+  menuBtn.classList.remove('hidden');
+  els.startScreen.classList.remove('hidden');
+  heading.focus();
+}
+
+document.querySelectorAll('[data-routine]').forEach(button => {
+  button.addEventListener('click', () => selectRoutine(button.dataset.routine));
+});
+
+menuBtn.addEventListener('click', () => {
+  clearInterval(timerId);
+  state.running = false;
+  els.video.pause();
+  wakeLock?.release().catch(() => {});
+  els.startScreen.classList.add('hidden');
+  els.workoutScreen.classList.add('hidden');
+  els.finishScreen.classList.add('hidden');
+  menuBtn.classList.add('hidden');
+  routineMenu.classList.remove('hidden');
+  routineMenu.querySelector('h1').focus();
 });
 
 els.startBtn.addEventListener('click', beginWorkout);
